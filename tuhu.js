@@ -1,32 +1,71 @@
 /**
- * 途虎养车 - 每日签到（新版接口）
- * 
- * [MITM]
- * hostname = api.tuhu.cn, cl-gateway.tuhu.cn
- * 
- * [Script]
- * http-request https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync tag=途虎养车#, script-path=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js, requires-body=0
- * http-request https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/dailyCheckIn\/userCheckIn tag=途虎养车#, script-path=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js, requires-body=0
- * cron "17 7 * * *" script-path=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js, tag=途虎养车, enable=true
- * 
- * @hostname api.tuhu.cn, cl-gateway.tuhu.cn
- * @cron 17 7 * * *
- * 
- * 适配：途虎养车小程序（微信）新版后端
- * 环境：Loon（也兼容 Surge / Quantumult X / Shadowrocket）
- * 
- * 抓取逻辑：打开小程序积分/任务页，MITM 重写抓取请求头
- *   - Authorization  -> token
- *   - x-s-tk         -> 签名
- * 
- * 签到链路（新版）：
- *   1. GET  api.tuhu.cn/User/GetMemberSignInInfoAsync?channel=wxapp  查签到状态
- *   2. POST cl-gateway.tuhu.cn/cl-common-api/api/dailyCheckIn/userCheckIn  执行签到
- *   3. POST api.tuhu.cn/user/SelectUserIntegralByUserId  查积分
- * 
- * 数据存储 key：
- *   tuhu_token    -> Authorization（带 Bearer）
- *   tuhu_xstk     -> x-s-tk
+ * 脚本名称：途虎养车
+ * 活动规则：每日签到可获取积分奖励（新版接口）
+ * 脚本说明：添加重写进入途虎养车小程序【会员/积分】页面即可获取 Token + x-s-tk，支持多账号，兼容 Loon / Surge / Quantumult X / Stash / Node.js。
+ * 更新时间：2026-11-04
+
+# BoxJs订阅：https://raw.githubusercontent.com/W925666/Scripts/main/boxjs/tuhu.boxjs.json
+
+------------------ Surge 配置 -----------------
+
+[MITM]
+hostname = api.tuhu.cn, cl-gateway.tuhu.cn
+
+[Script]
+途虎养车# = type=http-request,pattern=https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync,requires-body=0,max-size=0,script-path=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js
+
+途虎养车 = type=cron,cronexp=17 7 * * *,timeout=60,script-path=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js,script-update-interval=0
+
+------------------ Loon 配置 ------------------
+
+[MITM]
+hostname = api.tuhu.cn, cl-gateway.tuhu.cn
+
+[Script]
+http-request https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync tag=途虎养车#, script-path=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js, requires-body=0
+http-request https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/dailyCheckIn\/userCheckIn tag=途虎养车#, script-path=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js, requires-body=0
+
+cron "17 7 * * *" script-path=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js, tag=途虎养车, enable=true
+
+-------------- Quantumult X 配置 --------------
+
+[MITM]
+hostname = api.tuhu.cn, cl-gateway.tuhu.cn
+
+[rewrite_local]
+https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync url script-request-header https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js
+https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/dailyCheckIn\/userCheckIn url script-request-header https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js
+
+[task_local]
+17 7 * * * https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js, tag=途虎养车, img-url=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.png, enabled=true
+
+------------------ Stash 配置 -----------------
+
+cron:
+  script:
+    - name: 途虎养车
+      cron: '17 7 * * *'
+      timeout: 60
+
+http:
+  mitm:
+    - "api.tuhu.cn"
+    - "cl-gateway.tuhu.cn"
+  script:
+    - match: https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync
+      name: 途虎养车
+      type: request
+      require-body: false
+    - match: https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/dailyCheckIn\/userCheckIn
+      name: 途虎养车
+      type: request
+      require-body: false
+
+script-providers:
+  途虎养车:
+    url: https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js
+    interval: 86400
+
  */
 
 const $ = new Env('途虎养车');
