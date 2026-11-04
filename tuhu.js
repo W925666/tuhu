@@ -1,6 +1,17 @@
 /**
  * 途虎养车 - 每日签到（新版接口）
  * 
+ * [MITM]
+ * hostname = api.tuhu.cn, cl-gateway.tuhu.cn
+ * 
+ * [Script]
+ * http-request https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync tag=途虎养车#, script-path=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js, requires-body=0
+ * http-request https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/dailyCheckIn\/userCheckIn tag=途虎养车#, script-path=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js, requires-body=0
+ * cron "17 7 * * *" script-path=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js, tag=途虎养车, enable=true
+ * 
+ * @hostname api.tuhu.cn, cl-gateway.tuhu.cn
+ * @cron 17 7 * * *
+ * 
  * 适配：途虎养车小程序（微信）新版后端
  * 环境：Loon（也兼容 Surge / Quantumult X / Shadowrocket）
  * 
@@ -16,8 +27,6 @@
  * 数据存储 key：
  *   tuhu_token    -> Authorization（带 Bearer）
  *   tuhu_xstk     -> x-s-tk
- * 
- * BoxJs 订阅 / 配置说明见文末
  */
 
 const $ = new Env('途虎养车');
