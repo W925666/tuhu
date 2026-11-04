@@ -4,7 +4,7 @@
  * 脚本说明：添加重写进入途虎养车小程序【会员/积分】页面即可获取 Token + x-s-tk，支持多账号，兼容 Loon / Surge / Quantumult X / Stash / Node.js。
  * 更新时间：2026-11-04
 
-# BoxJs订阅：https://raw.githubusercontent.com/W925666/Scripts/main/boxjs/tuhu.boxjs.json
+# BoxJs订阅：https://raw.githubusercontent.com/W925666/tuhu/main/boxjs/tuhu.boxjs.json
 
 ------------------ Surge 配置 -----------------
 
@@ -12,9 +12,9 @@
 hostname = api.tuhu.cn, cl-gateway.tuhu.cn
 
 [Script]
-途虎养车# = type=http-request,pattern=https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync,requires-body=0,max-size=0,script-path=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js
+途虎养车# = type=http-request,pattern=https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync,requires-body=0,max-size=0,script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js
 
-途虎养车 = type=cron,cronexp=17 7 * * *,timeout=60,script-path=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js,script-update-interval=0
+途虎养车 = type=cron,cronexp=17 7 * * *,timeout=60,script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js,script-update-interval=0
 
 ------------------ Loon 配置 ------------------
 
@@ -22,10 +22,10 @@ hostname = api.tuhu.cn, cl-gateway.tuhu.cn
 hostname = api.tuhu.cn, cl-gateway.tuhu.cn
 
 [Script]
-http-request https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync tag=途虎养车#, script-path=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js, requires-body=0
-http-request https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/dailyCheckIn\/userCheckIn tag=途虎养车#, script-path=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js, requires-body=0
+http-request https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync tag=途虎养车#, script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js, requires-body=0
+http-request https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/dailyCheckIn\/userCheckIn tag=途虎养车#, script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js, requires-body=0
 
-cron "17 7 * * *" script-path=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js, tag=途虎养车, enable=true
+cron "17 7 * * *" script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js, tag=途虎养车, enable=true
 
 -------------- Quantumult X 配置 --------------
 
@@ -33,11 +33,11 @@ cron "17 7 * * *" script-path=https://raw.githubusercontent.com/W925666/Scripts/
 hostname = api.tuhu.cn, cl-gateway.tuhu.cn
 
 [rewrite_local]
-https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync url script-request-header https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js
-https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/dailyCheckIn\/userCheckIn url script-request-header https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js
+https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync url script-request-header https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js
+https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/dailyCheckIn\/userCheckIn url script-request-header https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js
 
 [task_local]
-17 7 * * * https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js, tag=途虎养车, img-url=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.png, enabled=true
+17 7 * * * https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js, tag=途虎养车, img-url=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.png, enabled=true
 
 ------------------ Stash 配置 -----------------
 
@@ -63,7 +63,7 @@ http:
 
 script-providers:
   途虎养车:
-    url: https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js
+    url: https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js
     interval: 86400
 
  */
