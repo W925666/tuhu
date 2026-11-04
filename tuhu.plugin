@@ -1,0 +1,29 @@
+#!name = 途虎养车
+#!desc = 途虎养车小程序每日签到（新版接口），自动抓取 Token + x-s-tk
+#!author = W925666
+#!homepage = https://github.com/W925666/Scripts
+#!icon = https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.png
+
+# 通用
+[General]
+bypass-tun = 192.168.0.0/16,10.0.0.0/8,172.16.0.0/12
+skip-proxy = 127.0.0.1,192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,localhost,*.local,e.crashlytics.com
+dns-server = system,223.5.5.5,119.29.29.29
+
+# MITM 抓包域名
+[Mitm]
+hostname = api.tuhu.cn, cl-gateway.tuhu.cn
+
+# 重写：抓取请求头（Authorization + x-s-tk）
+[Script]
+http-request https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync tag=途虎养车-抓取, script-path=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js, requires-body=0, enable=true
+http-request https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/dailyCheckIn\/userCheckIn tag=途虎养车-抓取, script-path=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js, requires-body=0, enable=true
+
+# 定时签到
+[Task]
+cron "17 7 * * *" script-path=https://raw.githubusercontent.com/W925666/Scripts/main/tuhu.js, tag=途虎养车-签到, enable=true
+
+# 规则
+[Rule]
+DOMAIN-SUFFIX,tuhu.cn,DIRECT
+DOMAIN-SUFFIX,tuhu.org,DIRECT
