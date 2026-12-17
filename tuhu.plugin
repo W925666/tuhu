@@ -12,12 +12,12 @@ dns-server = system,223.5.5.5,119.29.29.29
 
 # MITM 抓包域名
 [Mitm]
-hostname = api.tuhu.cn, cl-gateway.tuhu.cn
+hostname = cl-gateway.tuhu.cn, api.tuhu.cn, mkt-gateway.tuhu.cn
 
 # 重写：抓取请求头（Authorization + x-s-tk）
 [Script]
-http-request https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync tag=途虎养车-抓取, script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js, requires-body=0, enable=true
-http-request https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/dailyCheckIn\/userCheckIn tag=途虎养车-抓取, script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js, requires-body=0, enable=true
+http-request https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/member\/getSignInInfo tag=途虎养车-抓取, script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js, requires-body=0, enable=true
+http-request https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/personalCenter\/getMyAssets tag=途虎养车-抓取, script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js, requires-body=0, enable=true
 
 # 定时签到
 [Task]

@@ -4,9 +4,9 @@
 #!system=macOS,iOS
 
 [MITM]
-hostname = %INSERT% api.tuhu.cn, cl-gateway.tuhu.cn
+hostname = %INSERT% cl-gateway.tuhu.cn, api.tuhu.cn, mkt-gateway.tuhu.cn
 
 [Script]
-途虎养车-抓取1 = type=http-request,pattern=^https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync,requires-body=0,max-size=0,script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js
-途虎养车-抓取2 = type=http-request,pattern=^https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/dailyCheckIn\/userCheckIn,requires-body=0,max-size=0,script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js
+途虎养车-抓取1 = type=http-request,pattern=^https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/member\/getSignInInfo,requires-body=0,max-size=0,script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js
+途虎养车-抓取2 = type=http-request,pattern=^https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/personalCenter\/getMyAssets,requires-body=0,max-size=0,script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js
 途虎养车-签到 = type=cron,cronexp="17 7 * * *",wake-system=1,timeout=60,script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js

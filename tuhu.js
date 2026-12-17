@@ -9,32 +9,32 @@
 ------------------ Surge 配置 -----------------
 
 [MITM]
-hostname = api.tuhu.cn, cl-gateway.tuhu.cn
+hostname = cl-gateway.tuhu.cn, api.tuhu.cn, mkt-gateway.tuhu.cn
 
 [Script]
-途虎养车# = type=http-request,pattern=https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync,requires-body=0,max-size=0,script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js
+途虎养车# = type=http-request,pattern=https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/member\/getSignInInfo,requires-body=0,max-size=0,script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js
 
 途虎养车 = type=cron,cronexp=17 7 * * *,timeout=60,script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js,script-update-interval=0
 
 ------------------ Loon 配置 ------------------
 
 [MITM]
-hostname = api.tuhu.cn, cl-gateway.tuhu.cn
+hostname = cl-gateway.tuhu.cn, api.tuhu.cn, mkt-gateway.tuhu.cn
 
 [Script]
-http-request https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync tag=途虎养车#, script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js, requires-body=0
-http-request https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/dailyCheckIn\/userCheckIn tag=途虎养车#, script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js, requires-body=0
+http-request https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/member\/getSignInInfo tag=途虎养车#, script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js, requires-body=0
+http-request https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/personalCenter\/getMyAssets tag=途虎养车#, script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js, requires-body=0
 
 cron "17 7 * * *" script-path=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js, tag=途虎养车, enable=true
 
 -------------- Quantumult X 配置 --------------
 
 [MITM]
-hostname = api.tuhu.cn, cl-gateway.tuhu.cn
+hostname = cl-gateway.tuhu.cn, api.tuhu.cn, mkt-gateway.tuhu.cn
 
 [rewrite_local]
-https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync url script-request-header https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js
-https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/dailyCheckIn\/userCheckIn url script-request-header https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js
+https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/member\/getSignInInfo url script-request-header https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js
+https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/personalCenter\/getMyAssets url script-request-header https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js
 
 [task_local]
 17 7 * * * https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js, tag=途虎养车, img-url=https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.png, enabled=true
@@ -49,14 +49,15 @@ cron:
 
 http:
   mitm:
-    - "api.tuhu.cn"
     - "cl-gateway.tuhu.cn"
+    - "api.tuhu.cn"
+    - "mkt-gateway.tuhu.cn"
   script:
-    - match: https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync
+    - match: https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/member\/getSignInInfo
       name: 途虎养车
       type: request
       require-body: false
-    - match: https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/dailyCheckIn\/userCheckIn
+    - match: https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/personalCenter\/getMyAssets
       name: 途虎养车
       type: request
       require-body: false

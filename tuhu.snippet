@@ -1,7 +1,7 @@
 # 途虎养车 Quantumult X 重写规则
 # 引用方式：[rewrite_remote] 填入此文件 URL
 
-hostname = api.tuhu.cn, cl-gateway.tuhu.cn
+hostname = cl-gateway.tuhu.cn, api.tuhu.cn, mkt-gateway.tuhu.cn
 
-^https:\/\/api\.tuhu\.cn\/User\/GetMemberSignInInfoAsync url script-request-header https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js
-^https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/dailyCheckIn\/userCheckIn url script-request-header https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js
+^https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/member\/getSignInInfo url script-request-header https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js
+^https:\/\/cl-gateway\.tuhu\.cn\/cl-common-api\/api\/personalCenter\/getMyAssets url script-request-header https://raw.githubusercontent.com/W925666/tuhu/main/tuhu.js
