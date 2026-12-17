@@ -78,10 +78,9 @@ $.xstkArr  = $.toObj($.getdata('tuhu_xstk'))  || [];   // 多账号 x-s-tk 数�
 
 // 抓包时命中的请求（用于识别哪些请求要抓）
 const HOOK_PATHS = [
-  '/cl-common-api/api/dailyCheckIn/userCheckIn',
   '/cl-common-api/api/member/getSignInInfo',
-  '/User/GetMemberSignInInfoAsync',
-  '/user/SelectUserIntegralByUserId',
+  '/cl-common-api/api/user/selectUserIntegralByUserId',
+  '/cl-common-api/api/personalCenter/getMyAssets',
 ];
 
 $.messages = [];
@@ -105,7 +104,7 @@ async function main() {
     if (!$.is_login) continue;
 
     // 判断今天是否已签到
-    if (signInfo && signInfo.SignInStatus === true) {
+    if (signInfo && signInfo.signInStatus === true) {
       $.log(`今日已签到，跳过 ✅`);
     } else {
       await doCheckIn();
@@ -117,17 +116,24 @@ async function main() {
   $.log(`----- 所有账号执行完成 -----`);
 }
 
-// ===== 查签到状态 =====
-async function getSignInInfo() {
+// ===== 查签到状态（新版接口）=====
+async function getSignInInfo(channel = 'WXAPP') {
   const options = {
-    url: `https://api.tuhu.cn/User/GetMemberSignInInfoAsync?channel=wxapp`,
-    headers: commonHeaders(),
+    url: `https://cl-gateway.tuhu.cn/cl-common-api/api/member/getSignInInfo`,
+    headers: {
+      ...commonHeaders(),
+      'channel': 'wechat-miniprogram',
+      'authType': 'oauth',
+      'Content-Type': 'application/json',
+    },
+    body: $.toStr({ channel }),
   };
   const result = await Request(options);
-  if (result && result.Code == '1') {
-    const status = result.SignInStatus === true ? '已签到' : '未签到';
-    $.log(`签到状态: ${status}，连续 ${result.ContinuousDays || 0} 天`);
-    return result;
+  if (result && result.code == '10000') {
+    const d = result.data || {};
+    const status = d.signInStatus === true ? '已签到' : '未签到';
+    $.log(`签到状态: ${status}，连续 ${d.continuousDays || 0} 天，积分 ${d.userIntegral || 0}`);
+    return d;
   } else {
     if (/token/i.test($.toStr(result)) && /无效|过期|失效/i.test($.toStr(result))) {
       $.is_login = false;
@@ -139,10 +145,12 @@ async function getSignInInfo() {
   }
 }
 
-// ===== 执行签到 =====
+// ===== 执行签到（新版：签到由 getSignInInfo 触发）=====
 async function doCheckIn() {
+  // 新版途虎无独立签到接口，签到动作由 getSignInInfo 请求触发。
+  // 小程序前端会先查状态，若未签到则再次调用（channel 用 wxapp 小写）触发签到。
   const options = {
-    url: `https://cl-gateway.tuhu.cn/cl-common-api/api/dailyCheckIn/userCheckIn`,
+    url: `https://cl-gateway.tuhu.cn/cl-common-api/api/member/getSignInInfo`,
     headers: {
       ...commonHeaders(),
       'channel': 'wechat-miniprogram',
@@ -154,25 +162,30 @@ async function doCheckIn() {
   const result = await Request(options);
   if (result && result.code == '10000') {
     const d = result.data || {};
-    $.log(`✅ 签到成功，+${d.rewardIntegral || 0} 积分，连续 ${d.continuousDays || 0} 天`);
+    if (d.signInStatus === true) {
+      $.log(`✅ 签到成功，积分 ${d.userIntegral || 0}，连续 ${d.continuousDays || 0} 天`);
+    } else {
+      $.log(`签到结果: signInStatus=${d.signInStatus}，积分 ${d.userIntegral || 0}`);
+    }
   } else {
     $.log(`❌ 签到失败: ${$.toStr(result)}`);
   }
 }
 
-// ===== 查积分 =====
+// ===== 查积分（新版接口）=====
 async function getIntegral() {
   const options = {
-    url: `https://api.tuhu.cn/user/SelectUserIntegralByUserId`,
+    url: `https://cl-gateway.tuhu.cn/cl-common-api/api/user/selectUserIntegralByUserId`,
     headers: {
       ...commonHeaders(),
       'Content-Type': 'application/json',
     },
-    body: $.toStr({ channel: 'wx_app' }),
+    body: $.toStr({ channel: 'wechat' }),
   };
   const result = await Request(options);
-  if (result && result.Code == '1') {
-    $.log(`当前积分: ${result.UserIntegral} 分`);
+  if (result && result.code == '10000') {
+    const d = result.data || {};
+    $.log(`当前积分: ${d.userIntegral || 0} 分`);
   } else {
     $.log(`❌ 积分查询失败: ${$.toStr(result)}`);
   }
