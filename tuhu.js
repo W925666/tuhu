@@ -180,6 +180,7 @@ async function getIntegral() {
       ...commonHeaders(),
       'channel': 'wechat-miniprogram',
       'authType': 'oauth',
+      'auth-type': 'oauth',
       'Content-Type': 'application/json',
     },
     body: $.toStr({ channel: 'wechat' }),
