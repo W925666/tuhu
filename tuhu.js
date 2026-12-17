@@ -286,7 +286,10 @@ async function Request(options) {
       new Promise((res, rej) => {
         $[method.toLowerCase()](options, (err, resp, data) => {
           if (err) { $.log($.toStr(err)); rej(err); return; }
-          res($.toObj(resp && resp[respType], resp && resp[respType]));
+          // 取响应体（resp 可能是对象也可能是原始字符串）
+          let raw = resp && resp[respType] !== undefined ? resp[respType] : (resp && typeof resp === 'object' && resp.body !== undefined ? resp.body : data);
+          if (raw === undefined) raw = data;
+          res(parseBody(raw));
         });
       }),
     ];
@@ -294,6 +297,34 @@ async function Request(options) {
   } catch (e) {
     $.logErr(e);
     return null;
+  }
+}
+
+// 解析响应体：途虎返回 base64 编码的 JSON，先解码再 parse
+function parseBody(raw) {
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw === 'object') return raw;
+  let s = String(raw);
+  // 先尝试直接 parse
+  try { return JSON.parse(s); } catch (e) {}
+  // 尝试 base64 解码后 parse
+  try {
+    const decoded = base64Decode(s);
+    return JSON.parse(decoded);
+  } catch (e) {
+    return s;
+  }
+}
+
+// base64 解码（兼容 Node Buffer 与 iOS 无 Buffer 环境）
+function base64Decode(s) {
+  try {
+    if (typeof Buffer !== 'undefined') return Buffer.from(s, 'base64').toString('utf8');
+  } catch (e) {}
+  try {
+    return atob(s);
+  } catch (e) {
+    return s;
   }
 }
 
