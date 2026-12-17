@@ -178,6 +178,8 @@ async function getIntegral() {
     url: `https://cl-gateway.tuhu.cn/cl-common-api/api/user/selectUserIntegralByUserId`,
     headers: {
       ...commonHeaders(),
+      'channel': 'wechat-miniprogram',
+      'authType': 'oauth',
       'Content-Type': 'application/json',
     },
     body: $.toStr({ channel: 'wechat' }),
