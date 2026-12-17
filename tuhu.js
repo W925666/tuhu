@@ -71,6 +71,9 @@ script-providers:
 
 const $ = new Env('途虎养车');
 
+// 版本标记：改脚本记得 +1，方便确认 Loon 是否拉到新版
+const SCRIPT_VERSION = 'v2.1';
+
 // ===== 配置 =====
 $.is_debug = ($.isNode() ? process.env['IS_DEBUG'] : $.getdata('is_debug')) || 'false';
 $.tokenArr = $.toObj($.getdata('tuhu_token')) || [];   // 多账号 token 数组
@@ -87,6 +90,7 @@ $.messages = [];
 
 // ===== 主函数 =====
 async function main() {
+  $.log(`📌 脚本版本: ${SCRIPT_VERSION}`);
   if (!$.tokenArr.length) {
     throw new Error('未找到 Token，请先打开途虎养车小程序，进入【会员】或【积分】页面完成抓取 ❌');
   }
