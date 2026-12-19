@@ -72,7 +72,7 @@ script-providers:
 const $ = new Env('途虎养车');
 
 // 版本标记：改脚本记得 +1，方便确认 Loon 是否拉到新版
-const SCRIPT_VERSION = 'v2.1';
+const SCRIPT_VERSION = 'v2.2';
 
 // ===== 配置 =====
 $.is_debug = ($.isNode() ? process.env['IS_DEBUG'] : $.getdata('is_debug')) || 'false';
@@ -81,6 +81,7 @@ $.xstkArr  = $.toObj($.getdata('tuhu_xstk'))  || [];   // 多账号 x-s-tk 数�
 
 // 抓包时命中的请求（用于识别哪些请求要抓）
 const HOOK_PATHS = [
+  '/cl-common-api/api/dailyCheckIn/userCheckIn',
   '/cl-common-api/api/member/getSignInInfo',
   '/cl-common-api/api/user/selectUserIntegralByUserId',
   '/cl-common-api/api/personalCenter/getMyAssets',
@@ -149,16 +150,15 @@ async function getSignInInfo(channel = 'WXAPP') {
   }
 }
 
-// ===== 执行签到（新版：签到由 getSignInInfo 触发）=====
+// ===== 执行签到（userCheckIn 接口）=====
 async function doCheckIn() {
-  // 新版途虎无独立签到接口，签到动作由 getSignInInfo 请求触发。
-  // 小程序前端会先查状态，若未签到则再次调用（channel 用 wxapp 小写）触发签到。
   const options = {
-    url: `https://cl-gateway.tuhu.cn/cl-common-api/api/member/getSignInInfo`,
+    url: `https://cl-gateway.tuhu.cn/cl-common-api/api/dailyCheckIn/userCheckIn`,
     headers: {
       ...commonHeaders(),
       'channel': 'wechat-miniprogram',
       'authType': 'oauth',
+      'auth-type': 'oauth',
       'Content-Type': 'application/json',
     },
     body: $.toStr({ channel: 'wxapp' }),
@@ -166,11 +166,9 @@ async function doCheckIn() {
   const result = await Request(options);
   if (result && result.code == '10000') {
     const d = result.data || {};
-    if (d.signInStatus === true) {
-      $.log(`✅ 签到成功，积分 ${d.userIntegral || 0}，连续 ${d.continuousDays || 0} 天`);
-    } else {
-      $.log(`签到结果: signInStatus=${d.signInStatus}，积分 ${d.userIntegral || 0}`);
-    }
+    $.log(`✅ 签到成功，+${d.rewardIntegral || d.integral || 0} 积分`);
+  } else if (result && result.code == '10024') {
+    $.log(`今日已签到（${result.message || ''}）`);
   } else {
     $.log(`❌ 签到失败: ${$.toStr(result)}`);
   }
